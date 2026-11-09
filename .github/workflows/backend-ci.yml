@@ -1,3 +1,4 @@
+
 name: Backend CI
 
 on:
@@ -15,7 +16,6 @@ jobs:
     name: Run Backend Tests
     runs-on: ubuntu-latest
 
-    # Variables de entorno para el backend y PostgreSQL
     env:
       DB_HOST: localhost
       DB_PORT: 5432
@@ -24,7 +24,6 @@ jobs:
       POSTGRES_PASSWORD: shopcloud_ci_password
       TEST_POSTGRES_DB: shopcloud_test
 
-    # PostgreSQL temporal para este pipeline
     services:
       postgres:
         image: postgres:17
@@ -114,3 +113,27 @@ jobs:
       - name: Push Docker image
         if: github.event_name == 'push'
         run: docker push ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/shopcloud-backend:latest
+
+  deploy:
+    name: Deploy ShopCloud
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    permissions:
+      packages: read
+
+    steps:
+      - name: Log in to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+      - name: Update repository
+        run: git -C /home/moaad/ShopCloud pull --ff-only origin main
+
+      - name: Pull and deploy
+        run: |
+          cd /home/moaad/ShopCloud
+          docker compose --env-file backend/.env -f compose.prod.yaml pull backend
+          docker compose --env-file backend/.env -f compose.prod.yaml up -d --remove-orphans
