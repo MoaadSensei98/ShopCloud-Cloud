@@ -3,3 +3,4 @@ pytest
 httpx
 psycopg[binary]
 ruff
+pytest-cov

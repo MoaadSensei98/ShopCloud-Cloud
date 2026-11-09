@@ -96,5 +96,5 @@ jobs:
       - name: Run Ruff
         run: ruff check app/ tests/
 
-      - name: Run tests
-        run: python -m pytest -v
+      - name: Run tests with coverage
+        run: python -m pytest --cov=app --cov-report=term-missing
