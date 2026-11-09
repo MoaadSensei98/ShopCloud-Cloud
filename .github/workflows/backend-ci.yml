@@ -11,6 +11,31 @@ jobs:
     name: Run Backend Tests
     runs-on: ubuntu-latest
 
+    # Variables de entorno para el backend y PostgreSQL
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      POSTGRES_DB: shopcloud
+      POSTGRES_USER: shopcloud_user
+      POSTGRES_PASSWORD: shopcloud_ci_password
+      TEST_POSTGRES_DB: shopcloud_test
+
+    # PostgreSQL temporal para este pipeline
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shopcloud
+          POSTGRES_USER: shopcloud_user
+          POSTGRES_PASSWORD: shopcloud_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shopcloud_user -d shopcloud"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     defaults:
       run:
         working-directory: backend
@@ -30,6 +55,43 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+
+      - name: Prepare test database
+        run: |
+          python - <<'PY'
+          import os
+          import psycopg
+
+          connection_params = {
+              "host": os.environ["DB_HOST"],
+              "port": os.environ["DB_PORT"],
+              "user": os.environ["POSTGRES_USER"],
+              "password": os.environ["POSTGRES_PASSWORD"],
+          }
+
+          with psycopg.connect(
+              **connection_params,
+              dbname="postgres",
+              autocommit=True
+          ) as conn:
+              conn.execute("CREATE DATABASE shopcloud_test")
+
+          for database in ["shopcloud", "shopcloud_test"]:
+              with psycopg.connect(
+                  **connection_params,
+                  dbname=database
+              ) as conn:
+                  conn.execute("""
+                      CREATE TABLE products (
+                          id SERIAL PRIMARY KEY,
+                          name VARCHAR(100) NOT NULL,
+                          price NUMERIC(10, 2) NOT NULL,
+                          stock INTEGER NOT NULL DEFAULT 0
+                      )
+                  """)
+
+          print("Databases and products tables created successfully.")
+          PY
 
       - name: Run tests
         run: python -m pytest -v
