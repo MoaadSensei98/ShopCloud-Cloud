@@ -31,3 +31,8 @@ Thumbs.db
 *.tfstate
 *.tfstate.*
 *.tfplan
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
