@@ -1,11 +1,8 @@
 from fastapi import Depends, FastAPI, HTTPException
 
 from app.core.config import settings
-
 from app.db.dependencies import get_db
-
 from app.schemas.product import ProductCreate, ProductUpdate
-
 
 app = FastAPI(
     title=settings.app_name,

@@ -1,8 +1,6 @@
-from fastapi.testclient import TestClient
-
 from app.db.dependencies import get_db, get_test_db
 from app.main import app
-
+from fastapi.testclient import TestClient
 
 app.dependency_overrides[get_db] = get_test_db
 

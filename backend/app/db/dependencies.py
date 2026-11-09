@@ -1,7 +1,6 @@
 from collections.abc import Generator
 
 import psycopg
-
 from app.db.database import get_connection, get_test_connection
 
 
