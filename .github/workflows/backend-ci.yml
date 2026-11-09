@@ -93,5 +93,8 @@ jobs:
           print("Databases and products tables created successfully.")
           PY
 
+      - name: Run Ruff
+        run: ruff check app/ tests/
+
       - name: Run tests
         run: python -m pytest -v
