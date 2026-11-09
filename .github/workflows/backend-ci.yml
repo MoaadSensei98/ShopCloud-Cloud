@@ -98,3 +98,6 @@ jobs:
 
       - name: Run tests with coverage
         run: python -m pytest --cov=app --cov-report=term-missing
+
+      - name: Build Docker image
+        run: docker build -t shopcloud-backend:test -f Dockerfile .
