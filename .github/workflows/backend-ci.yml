@@ -109,8 +109,8 @@ jobs:
 
       - name: Build Docker image
         if: github.event_name == 'push'
-        run: docker build -t ghcr.io/${{ github.repository_owner }}/shopcloud-backend:latest -f Dockerfile .
+        run: docker build -t ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/shopcloud-backend:latest -f Dockerfile .
 
       - name: Push Docker image
         if: github.event_name == 'push'
-        run: docker push ghcr.io/${{ github.repository_owner }}/shopcloud-backend:latest
+        run: docker push ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/shopcloud-backend:latest
